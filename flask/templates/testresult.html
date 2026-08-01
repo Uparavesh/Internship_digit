@@ -40,19 +40,20 @@
               <img src="{{ url_for('static', filename='images/profile-user.png') }}" 
                    alt="Profile" 
                    style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
-              <span class="ms-2 fw-semibold">John Doe</span>
+              <span class="ms-2 fw-semibold">{{ session.get('username') }}</span>
             </a>
             <ul class="dropdown-menu" aria-labelledby="offcanvasProfileDropdown">
               <li><a class="dropdown-item" href="{{ url_for('viewresult') }}">View result</a></li>
-              <li><a class="dropdown-item text-danger" href="#">Logout</a></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">Logout</a></li>
             </ul>
           </div>
 
           <!-- Nav links -->
           <ul class="navbar-nav justify-content-end flex-grow-1 pe-3 mb-3">
-            <li class="nav-item"><a class="nav-link custom-nav-link active" href="#">About</a></li>
-            <li class="nav-item"><a class="nav-link custom-nav-link" href="#">Why Choose Us</a></li>
-            <li class="nav-item"><a class="nav-link custom-nav-link" href="#">Popular Quiz</a></li>
+            <li class="nav-item"><a class="nav-link custom-nav-link active" href="{{ url_for('home') }}#about">About</a></li>
+            <li class="nav-item"><a class="nav-link custom-nav-link" href="{{ url_for('home') }}#why-choose-us">Why Choose Us</a></li>
+            <li class="nav-item"><a class="nav-link custom-nav-link" href="{{ url_for('popularquiz') }}">Popular Quiz</a></li>
+            <li class="nav-item"><a class="nav-link custom-nav-link" href="{{ url_for('home') }}#contact">Contact</a></li>
           </ul>
         </div>
       </div>
@@ -60,9 +61,10 @@
       <!-- Desktop Nav -->
       <div class="collapse navbar-collapse d-none d-lg-flex justify-content-end align-items-center">
         <ul class="navbar-nav me-3">
-          <li class="nav-item"><a class="nav-link custom-nav-link active" href="#">About</a></li>
-          <li class="nav-item"><a class="nav-link custom-nav-link" href="#">Why Choose Us</a></li>
-          <li class="nav-item"><a class="nav-link custom-nav-link" href="#">Popular Quiz</a></li>
+          <li class="nav-item"><a class="nav-link custom-nav-link active" href="{{ url_for('home') }}#about">About</a></li>
+          <li class="nav-item"><a class="nav-link custom-nav-link" href="{{ url_for('home') }}#why-choose-us">Why Choose Us</a></li>
+          <li class="nav-item"><a class="nav-link custom-nav-link" href="{{ url_for('popularquiz') }}">Popular Quiz</a></li>
+          <li class="nav-item"><a class="nav-link custom-nav-link" href="{{ url_for('home') }}#contact">Contact</a></li>
         </ul>
 
         <!-- Profile dropdown -->
@@ -71,7 +73,7 @@
             <img src="{{ url_for('static', filename='images/profile-user.png') }}" 
                  alt="Profile" 
                  style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
-            <span class="ms-2 fw-semibold">John Doe</span>
+            <span class="ms-2 fw-semibold">{{ session.get('username') }}</span>
           </a>
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
             <li><a class="dropdown-item" href="{{ url_for('viewresult') }}">View result</a></li>

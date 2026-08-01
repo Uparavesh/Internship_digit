@@ -51,15 +51,16 @@ class UserAnswer(db.Model):
     answer_id = db.Column(db.Integer, db.ForeignKey('answer.id'), nullable=False)
 
 class UserScore(db.Model):
-    """Tracks which answer a user selected for a question."""
+    """Tracks the overall score a user achieved for a skill."""
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    user_name = db.Column(db.String(100), db.ForeignKey('user.id'), nullable=False)
-    score = db.Column(db.Integer, db.ForeignKey('question.id'), nullable=False)
-    total = db.Column(db.Integer, db.ForeignKey('answer.id'), nullable=False)
-    percentage = db.Column(db.Integer, db.ForeignKey('answer.id'), nullable=False)
-    user_email = db.Column(db.String(100), db.ForeignKey('user.id'), nullable=False)
+    skill_id = db.Column(db.Integer, db.ForeignKey('skill.id'), nullable=False)
+    score = db.Column(db.Integer, nullable=False)
+    total = db.Column(db.Integer, nullable=False)
+    percentage = db.Column(db.Integer, nullable=False)
     
+    user = db.relationship('User', backref='scores')
+    skill = db.relationship('Skill', backref='scores')
 
 # Create database tables
 with app.app_context():
@@ -133,7 +134,9 @@ def home():
     """Home page for normal users."""
     if 'username' not in session or session.get('role') != 'user':
         return redirect(url_for('login'))
-    return render_template("home.html", header=True, footer=True)
+        
+    recent_skills = Skill.query.order_by(Skill.id.desc()).limit(6).all()
+    return render_template("home.html", recent_skills=recent_skills, header=True, footer=True)
 
 @app.route('/popularquiz')
 def popularquiz():
@@ -219,13 +222,8 @@ def test(skill_id):
             'correct_answer': correct_answer_text,
             'is_correct': is_correct
         })
-    percentage=(score/total)*100
-    user=User.query.get_or_404(user_id)
-    userscore=UserScore(user_id=user_id,user_name=user.name,user_email=user.email,score=score,total=total,percentage=percentage)
-    existing_userscore=UserScore.query.filter_by(user_id=user_id).first()
-    if existing_userscore:
-        db.session.delete(existing_userscore)
-
+    percentage = (score / total) * 100 if total > 0 else 0
+    userscore = UserScore(user_id=user_id, skill_id=skill_id, score=score, total=total, percentage=percentage)
     db.session.add(userscore)
     # Commit the saved UserAnswer rows
     db.session.commit()
@@ -256,7 +254,13 @@ def testresult():
 
 @app.route('/viewresult')
 def viewresult():
-    return render_template("viewresult.html", footer=True)
+    if 'username' not in session:
+        return redirect(url_for('login'))
+        
+    user_id = session.get('user_id')
+    scores = UserScore.query.filter_by(user_id=user_id).order_by(UserScore.id.desc()).all()
+    
+    return render_template("viewresult.html", scores=scores, footer=True)
 
 
 # ========================
@@ -268,8 +272,18 @@ def admin_dashboard():
     """Dashboard for admins only."""
     if session.get('role') != 'admin':
         return redirect(url_for('login'))
+        
+    total_users = User.query.filter_by(role='user').count()
+    total_skills = Skill.query.count()
+    attempted_skills = db.session.query(UserScore.skill_id).distinct().count()
+    recent_skills = Skill.query.order_by(Skill.id.desc()).limit(5).all()
+
     return render_template("admin_dashboard.html",
                            username=session.get('username'),
+                           total_users=total_users,
+                           total_skills=total_skills,
+                           attempted_skills=attempted_skills,
+                           recent_skills=recent_skills,
                            footer=True, sidebar=True, header=True)
 
 
@@ -416,7 +430,15 @@ def admin_deleteskill(skill_id):
 
 @app.route('/admin_categories')
 def admin_categories():
-    return render_template("admin_categories.html", footer=True, sidebar=True, header=True)
+    if session.get('role') != 'admin':
+        return redirect(url_for('login'))
+    
+    # Get distinct categories and their skill counts
+    categories_data = db.session.query(
+        Skill.category, db.func.count(Skill.id)
+    ).group_by(Skill.category).all()
+    
+    return render_template("admin_categories.html", categories_data=categories_data, footer=True, sidebar=True, header=True)
 
 
 @app.route('/admin_allskill')
@@ -431,12 +453,20 @@ def admin_allskill():
 
 @app.route('/admin_viewresults')
 def admin_viewresults():
-    return render_template("admin_viewresults.html", footer=True, sidebar=True, header=True)
+    if session.get('role') != 'admin':
+        return redirect(url_for('login'))
+        
+    scores = UserScore.query.order_by(UserScore.id.desc()).all()
+    return render_template("admin_viewresults.html", scores=scores, footer=True, sidebar=True, header=True)
 
 
 @app.route('/admin_skillresults')
 def admin_skillresults():
-    return render_template("admin_skillresults.html", footer=True, sidebar=True, header=True)
+    if session.get('role') != 'admin':
+        return redirect(url_for('login'))
+        
+    scores = UserScore.query.order_by(UserScore.id.desc()).all()
+    return render_template("admin_skillresults.html", scores=scores, footer=True, sidebar=True, header=True)
 
 
 # ========================

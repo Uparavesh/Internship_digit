@@ -25,14 +25,14 @@
           </tr>
         </thead>
         <tbody>
+          {% for category, count in categories_data %}
           <tr>
-            <td>1</td>
-            <td>Web Development</td>
+            <td>{{ loop.index }}</td>
+            <td>{{ category }} ({{ count }} skills)</td>
           </tr>
-          <tr>
-            <td>2</td>
-            <td>UI/UX Design</td>
-          </tr>
+          {% else %}
+          <tr><td colspan="2">No categories found.</td></tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>

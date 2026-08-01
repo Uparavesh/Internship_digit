@@ -20,22 +20,21 @@
       </div>
       
 
+    {% for score in scores %}
     <div class="skills-card mb-3">
         <div class="section-header mb-4">
             <h5>User Information</h5>
         </div>
         <div class="d-flex flex-wrap gap-custom">
             <div>
-                <p><b>Name:</b> Ali Khan</p>
-                <p><b>Email:</b> ali@example.com</p>
-                <p><b>category:</b> Programming & Frameworks</p>
+                <p><b>Name:</b> {{ score.user.name }}</p>
+                <p><b>Email:</b> {{ score.user.email }}</p>
+                <p><b>Category:</b> {{ score.skill.category }}</p>
             </div>
             <div>
-                <p><b>Skill/Test:</b> Javascript</p>
-                <p><b>Level:</b> Intermediate</p>
-                <p><b>Date:</b> 03 sep 2025</p>
+                <p><b>Skill/Test:</b> {{ score.skill.name }}</p>
+                <p><b>Level:</b> {{ score.skill.level }}</p>
             </div>
-           
         </div>
     </div>
 
@@ -43,23 +42,26 @@
   <div class="row g-3 mb-3">
     <div class="col-md-4">
       <div class="card p-4 text-center ">
-        <h4><b>32/40</b></h4>
+        <h4><b>{{ score.score }}/{{ score.total }}</b></h4>
         <h6>Score</h6>
       </div>
     </div>
     <div class="col-md-4">
       <div class="card p-4 text-center">
-        <h4><b>80%</b></h4>
+        <h4><b>{{ score.percentage }}%</b></h4>
         <h6>Percentage</h6>
       </div>
     </div>
     <div class="col-md-4">
       <div class="card p-4 text-center">
-        <h4><b>Pass</b></h4>
+        <h4><b>{% if score.percentage >= 50 %}Pass{% else %}Fail{% endif %}</b></h4>
         <h6>Status</h6>
       </div>
     </div>    
   </div>
+  {% else %}
+  <p>No results found.</p>
+  {% endfor %}
 
   <!--Accordian-->
   <div class="accordion accordion-flush mb-3" id="accordionFlushExample">

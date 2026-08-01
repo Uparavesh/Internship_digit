@@ -119,7 +119,7 @@
         <span class="status-dot bg-success"></span>
         <i class="fa-solid fa-chevron-down m-2" data-bs-toggle="dropdown"></i>
         <ul class="dropdown-menu dropdown-menu-end">
-          <li><a class="dropdown-item" href="{{ url_for('login') }}">Logout</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
         </ul>
       </div>
     </header>
@@ -132,28 +132,22 @@
 
   <!-- Stats Section -->
   <div class="row g-3 mb-4">
-    <div class="col-md-3">
-      <div class="card-stats stats-purple">
-        <div class="icon-circle"><i class="fa-solid fa-graduation-cap"></i></div>
-        <div><h5><b>15+</b></h5><p class="m-0">Total Categories</p></div>
-      </div>
-    </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
       <div class="card-stats stats-green">
         <div class="icon-circle"><i class="fa-solid fa-chalkboard"></i></div>
-        <div><h5><b>39+</b></h5><p class="m-0">Total Skill</p></div>
+        <div><h5><b>{{ total_skills }}</b></h5><p class="m-0">Total Skills</p></div>
       </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
       <div class="card-stats stats-purple">
         <div class="icon-circle"><i class="fa-solid fa-graduation-cap"></i></div>
-        <div><h5><b>25+</b></h5><p class="m-0">Attempted Skills</p></div>
+        <div><h5><b>{{ attempted_skills }}</b></h5><p class="m-0">Attempted Skills</p></div>
       </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
       <div class="card-stats stats-orange">
         <div class="icon-circle"><i class="fa-solid fa-users"></i></div>
-        <div><h5><b>180+</b></h5><p class="m-0">Total Users</p></div>
+        <div><h5><b>{{ total_users }}</b></h5><p class="m-0">Total Users</p></div>
       </div>
     </div>
   </div>
@@ -176,10 +170,17 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td>HTML & CSS</td><td>Frontend</td><td>40</td><td>40</td><td>10</td></tr>
-          <tr><td>Django</td><td>Frameworks</td><td>40</td><td>40</td><td>30</td></tr>
-          <tr><td>Manual Testing</td><td>Testing</td><td>40</td><td>40</td><td>10</td></tr>
-          <tr><td>Java</td><td>Frameworks</td><td>40</td><td>40</td><td>56</td></tr>
+          {% for skill in recent_skills %}
+          <tr>
+            <td>{{ skill.name }}</td>
+            <td>{{ skill.category }}</td>
+            <td>{{ skill.questions|length }}</td>
+            <td>{{ skill.questions|length }}</td>
+            <td>{{ skill.scores|length }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">No skills available yet.</td></tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>

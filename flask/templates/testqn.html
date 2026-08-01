@@ -40,13 +40,16 @@
                 <div class="offcanvas-body">
                     <ul class="navbar-nav justify-content-end flex-grow-1 pe-3 mb-3">
                         <li class="nav-item">
-                            <a class="nav-link custom-nav-link active" href="#">About</a>
+                            <a class="nav-link custom-nav-link active" href="{{ url_for('home') }}#about">About</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link custom-nav-link" href="#">Why Choose Us</a>
+                            <a class="nav-link custom-nav-link" href="{{ url_for('home') }}#why-choose-us">Why Choose Us</a>
                         </li>
                         <li class="nav-item ">
                             <a class="nav-link custom-nav-link" href="{{ url_for('popularquiz') }}">Popular Quiz</a>
+                        </li>
+                        <li class="nav-item ">
+                            <a class="nav-link custom-nav-link" href="{{ url_for('home') }}#contact">Contact</a>
                         </li>
                     </ul>
                     <a href="{{ url_for('logout') }}"
@@ -59,13 +62,16 @@
             <div class="collapse navbar-collapse d-none d-lg-flex justify-content-end align-items-center">
                 <ul class="navbar-nav me-3">
                     <li class="nav-item mx-3">
-                        <a class="nav-link custom-nav-link active" href="#">About</a>
+                        <a class="nav-link custom-nav-link active" href="{{ url_for('home') }}#about">About</a>
                     </li>
                     <li class="nav-item mx-3">
-                        <a class="nav-link custom-nav-link" href="#">Why Choose Us</a>
+                        <a class="nav-link custom-nav-link" href="{{ url_for('home') }}#why-choose-us">Why Choose Us</a>
                     </li>
                     <li class="nav-item mx-3">
                         <a class="nav-link custom-nav-link" href="{{ url_for('popularquiz') }}">Popular Quiz</a>
+                    </li>
+                    <li class="nav-item mx-3">
+                        <a class="nav-link custom-nav-link" href="{{ url_for('home') }}#contact">Contact</a>
                     </li>
                 </ul>
                 <a href="{{ url_for('logout') }}"
@@ -101,7 +107,6 @@
                     <div id="quiz">
                         {% for question in skill.questions %}
                         <div class="question {% if loop.first %}active{% endif %}" id="q{{ loop.index }}">
-
                             <div class="fs-5 fw-semibold text-dark">
                                 Question {{ loop.index }} of {{ skill.questions|length }}:
                             </div>
@@ -208,7 +213,7 @@
     });
 
     // Timer logic
-    let timeLeft = 60; // 10 minutes
+    let timeLeft = 600; // 10 minutes
     function updateTimer() {
         let minutes = Math.floor(timeLeft / 60);
         let seconds = timeLeft % 60;
